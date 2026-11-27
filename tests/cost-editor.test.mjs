@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';
+import {defaults,calculate,costs,canReference,validCostNumber} from '../lib/scenario.mjs';
+const line=(rows,id)=>rows.find(r=>r.id===id);
+const base=costs(defaults);assert.equal(line(base,'1_1').number,'1.1');assert.equal(line(base,'3_3_1').number,'3.3.1');
+assert.equal(calculate(defaults).total,299782000);
+const renamed={...defaults,costs:{'2_1':{number:'7.1'},'1_1':{number:'1'}}};const r=costs(renamed);assert.equal(line(r,'2_1').number,'7.1');assert.equal(line(r,'2_2').amount,line(base,'2_2').amount);assert.equal(calculate(renamed).total,299782000);
+assert.equal(validCostNumber('7.1',r,'1_1'),false);assert.equal(validCostNumber('1.a',r,'1_1'),false);assert.equal(validCostNumber('7.2',r,'1_1'),true);
+const custom={...defaults,costs:{'2_2':{refs:['1_1','2_1','1_1'],mode:'rate',value:5}}};assert.equal(line(costs(custom),'2_2').amount,Math.trunc((176555792+65731126)*.05));
+const future={...defaults,costs:{'1_1':{refs:['3_1'],mode:'rate',value:50}}};assert.equal(line(costs(future),'1_1').amount,5117500);
+assert.equal(canReference(base,'1_1','4'),false);assert.equal(canReference(base,'3_1','3_1'),false);assert.equal(canReference(base,'1_1','3_1'),true);assert.throws(()=>costs({...defaults,costs:{'1_1':{refs:['4'],mode:'rate',value:1}}}),/순환참조/);
+const manual={...custom,costs:{...custom.costs,'2_2':{...custom.costs['2_2'],mode:'manual',value:3000000}}};assert.equal(line(costs(manual),'2_2').amount,3000000);
+const altered=calculate({...custom,equityPct:60});assert.equal(altered.loanPrincipal,altered.net*.4);assert.equal(altered.projectInitial,altered.total);assert.equal(calculate(JSON.parse(JSON.stringify(custom))).total,calculate(custom).total);
+console.log('Cost editor regression tests passed');

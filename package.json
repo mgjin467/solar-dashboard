@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "test": "node tests/finance.test.mjs"
+    "test": "node tests/finance.test.mjs && node tests/invoice-smp.test.mjs && node tests/cost-editor.test.mjs && node tests/ui-settings.test.mjs"
   },
   "dependencies": {
     "cheerio": "^1.0.0",
@@ -19,6 +19,6 @@
     "echarts-for-react": "^3.0.2"
   },
   "engines": {
-    "node": ">=20"
+    "node": "24.x"
   }
 }
